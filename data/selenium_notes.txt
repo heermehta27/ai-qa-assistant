@@ -1,0 +1,137 @@
+SELENIUM COMMON ISSUES AND SOLUTIONS - COMPREHENSIVE GUIDE
+  ===========================================================
+
+  1. WAIT PROBLEMS (Most Common)
+     - Explicit Waits (WebDriverWait) are preferred over Implicit Waits.
+     - Common Conditions:
+       * element_to_be_clickable: For buttons/links.
+       * visibility_of_element_located: For text/content.
+       * presence_of_element_located: For any element in DOM.
+       * invisibility_of_element_located: For loading spinners/disappearing elements.
+       * text_to_be_present_in_element: For dynamic text updates.
+       * frame_to_be_available_and_switch_to_it: For iframes.
+     - Never use time.sleep() in production (causes flakiness).
+     - Set timeout based on network conditions (10-30 seconds).
+     - Wait for page load to complete before finding elements.
+
+  2. STALE ELEMENT REFERENCE
+     - Happens when the DOM refreshes and your element reference becomes invalid.
+     - Common Triggers: AJAX updates, page navigation, JavaScript re-renders, single-page app (SPA) updates.
+     - Solutions:
+       * Re-find the element before each interaction.
+       * Use WebDriverWait with expected_conditions.
+       * Implement retry logic with try-catch blocks (max 2-3 retries).
+       * Store locators (By.ID, By.XPATH), NOT WebElement references.
+       * Use Page Object Model (POM) to re-initialize elements.
+
+  3. FRAGILE LOCATORS
+     - Avoid Absolute XPath: /html/body/div[2]/div[3]/button
+     - Avoid Index-based Locators: //div[2]/ul/li[3] (breaks if items are added/removed).
+     - Avoid Dynamic IDs: //div[@id='element-12345'] (changes on reload).
+     - Avoid Text-based Locators with Dynamic Content: //span[contains(text(), 'Order #123')]
+     - Prefer: data-testid, stable IDs, or relative XPath from stable parents.
+
+  4. FLAKY TESTS
+     - Causes: Timing issues, network latency, dynamic content, test data conflicts, shared state.
+     - Solutions:
+       * Proper explicit waits for all interactions.
+       * Retry mechanisms for transient failures.
+       * Stable locators (data-testid preferred).
+       * Use Page Object Model (POM) for maintainability.
+       * Run tests in headless mode for consistency.
+       * Clean up test data between runs.
+       * Use unique test data (avoid shared state).
+
+  5. ELEMENT NOT FOUND (NoSuchElementException)
+     - Check if element is inside an iframe (need to switch first).
+     - Verify page is fully loaded before finding elements.
+     - Check for dynamic IDs that change on each page load.
+     - Ensure locator is correct (test in browser DevTools).
+     - Check if element is in a different tab/window.
+     - Verify element is not hidden or disabled.
+     - Check if JavaScript needs to trigger element appearance.
+
+  6. ELEMENT CLICK INTERCEPTED
+     - Caused by: Overlay, modal, loading spinner, ad, cookie banner, tooltip.
+     - Solutions:
+       * Wait for overlay to disappear before clicking.
+       * Scroll element into view: execute_script("arguments[0].scrollIntoView();").
+       * Use JavaScript click as fallback: execute_script("arguments[0].click();", element).
+       * Wait for element to be stable (not moving).
+       * Close interfering elements first (cookies, ads).
+
+  7. IFRAME HANDLING
+     - Always switch to iframe before interacting with elements inside it.
+     - Use: driver.switch_to.frame("iframe_name") or driver.switch_to.frame(WebElement).
+     - Switch back to main content: driver.switch_to.default_content().
+     - For nested iframes: switch to parent first, then child.
+     - Common mistake: trying to find elements without switching.
+
+  8. FILE UPLOADS
+     - For input type="file": use send_keys() with file path.
+     - For custom upload dialogs: use Robot class (Java) or ActionChains (Python).
+     - For HTML5 uploads: locate the input and send file path directly.
+     - Handle both single and multiple file uploads.
+
+  9. FILE DOWNLOADS
+     - Configure browser preferences to auto-download.
+     - For Chrome: set 'download.default_directory' capability.
+     - Wait for download to complete (check file exists and size).
+     - Handle download popups or confirmations.
+
+  10. JAVASCRIPT ALERTS/CONFRIMATIONS
+      - Switch to alert: driver.switch_to.alert.
+      - Accept: driver.switch_to.alert.accept().
+      - Dismiss: driver.switch_to.alert.dismiss().
+      - Get text: driver.switch_to.alert.text.
+      - Send text: driver.switch_to.alert.send_keys("text").
+
+  11. COOKIE AND SESSION MANAGEMENT
+      - Add cookies: driver.add_cookie({'name': 'key', 'value': 'value'}).
+      - Get all cookies: driver.get_cookies().
+      - Delete specific cookie: driver.delete_cookie('name').
+      - Delete all cookies: driver.delete_all_cookies().
+      - Useful for testing login states and authentication.
+
+  12. MOUSE AND KEYBOARD ACTIONS (ActionChains)
+      - Hover: ActionChains(driver).move_to_element(element).perform().
+      - Drag and drop: ActionChains(driver).drag_and_drop(source, target).perform().
+      - Right-click: ActionChains(driver).context_click(element).perform().
+      - Keyboard: ActionChains(driver).send_keys(Keys.TAB).perform().
+      - Double-click: ActionChains(driver).double_click(element).perform().
+
+  13. WINDOW AND TAB HANDLING
+      - Get all window handles: driver.window_handles.
+      - Switch to window: driver.switch_to.window(handle).
+      - Open new tab: execute_script("window.open('');").
+      - Close current window: driver.close().
+      - Common pattern: save current handle, switch, work, switch back.
+
+  14. SHADOW DOM HANDLING
+      - Shadow DOM elements are not accessible via standard Selenium locators.
+      - Use JavaScript to access shadow root:
+        shadow_root = driver.execute_script("return arguments[0].shadowRoot", shadow_host_element).
+      - Then find elements inside shadow_root.
+
+  15. DYNAMIC CONTENT & AJAX
+      - Wait for AJAX calls to complete using custom expected conditions.
+      - Monitor network requests if possible (DevTools Protocol).
+      - Use explicit waits for specific elements to become visible/interactive.
+      - Avoid relying on element order in lists.
+
+  16. SCROLLING & VISIBILITY
+      - Elements may be present but not visible (off-screen).
+      - Scroll into view before interacting: execute_script("arguments[0].scrollIntoView(true);").
+      - Check visibility: element.is_displayed().
+
+  17. HANDLING MULTIPLE ELEMENTS
+      - use find_elements (plural) to get a list.
+      - Handle empty lists gracefully.
+      - Iterate and filter based on text or attributes.
+      - Avoid assuming a fixed number of elements.
+
+  18. BROWSER SPECIFIC ISSUES
+      - Chrome: Handle ChromeOptions (headless, disable-gpu, etc.).
+      - Firefox: Handle GeckoDriver and preferences.
+      - Edge: Ensure EdgeDriver version matches browser.
+      - Safari: Requires explicit permission for automation.

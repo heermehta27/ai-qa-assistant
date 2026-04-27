@@ -1,0 +1,7 @@
+streamlit>=1.28.0
+requests
+faiss-cpu
+sentence-transformers
+numpy
+pickle5;python_version<'3.8'
+python-dotenv

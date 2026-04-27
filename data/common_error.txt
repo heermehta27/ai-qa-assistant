@@ -1,0 +1,182 @@
+COMMON SELENIUM ERRORS AND FIXES - COMPREHENSIVE GUIDE
+  ======================================================
+
+  1. NO_SUCH_ELEMENT_EXCEPTION
+     Cause: Element not found in DOM at the time of search.
+     Common Scenarios:
+     - Element not yet loaded (timing issue).
+     - Wrong locator strategy or value.
+     - Element inside iframe (need to switch first).
+     - Element in different tab/window.
+     - Dynamic content not yet rendered.
+     - Page not fully loaded.
+     Solutions:
+     ✓ Use WebDriverWait with appropriate condition.
+     ✓ Verify locator is correct (test in DevTools).
+     ✓ Check if element is inside an iframe.
+     ✓ Ensure you're in the correct window/tab.
+     ✓ Wait for page load to complete.
+     ✓ Check for JavaScript errors blocking rendering.
+     ✓ Verify element is not dynamically created.
+
+  2. STALE_ELEMENT_REFERENCE_EXCEPTION
+     Cause: DOM refreshed, element reference invalid.
+     Common Scenarios:
+     - AJAX update on the page.
+     - Page navigation.
+     - JavaScript re-rendering.
+     - Element re-created after state change.
+     Solutions:
+     ✓ Re-find element before each interaction.
+     ✓ Use WebDriverWait with expected_conditions.
+     ✓ Store locators, not WebElement references.
+     ✓ Implement retry logic with try-catch.
+     ✓ Use Page Object Model to re-initialize elements.
+
+  3. ELEMENT_CLICK_INTERCEPTED_EXCEPTION
+     Cause: Another element blocking the target.
+     Common Scenarios:
+     - Loading spinner still visible.
+     - Cookie consent banner.
+     - Modal dialog overlay.
+     - Ad or popup.
+     - Tooltip or hover menu.
+     Solutions:
+     ✓ Wait for overlay to disappear.
+     ✓ Scroll element into view.
+     ✓ Use JavaScript click as fallback.
+     ✓ Close interfering elements first.
+     ✓ Wait for element to be stable (not moving).
+     ✓ Check for z-index issues.
+
+  4. TIMEOUT_EXCEPTION
+     Cause: Wait condition not met within specified time.
+     Common Scenarios:
+     - Element never appears (wrong locator).
+     - Network latency.
+     - Server slow to respond.
+     - Condition is incorrect.
+     - Element in different frame.
+     Solutions:
+     ✓ Increase timeout if page is legitimately slow.
+     ✓ Verify element actually appears (debug).
+     ✓ Check if condition is correct.
+     ✓ Add logging before timeout.
+     ✓ Verify element is not in a different frame.
+     ✓ Check for JavaScript errors.
+
+  5. INVALID_SELECTOR_EXCEPTION
+     Cause: Invalid locator syntax or strategy.
+     Common Scenarios:
+     - Malformed XPath or CSS selector.
+     - Special characters not escaped.
+     - Using wrong By strategy.
+     - Selector contains invalid characters.
+     Solutions:
+     ✓ Validate locator in browser DevTools.
+     ✓ Escape special characters properly.
+     ✓ Use raw strings for XPath in Python.
+     ✓ Check for quotes inside quotes.
+     ✓ Use proper By strategy (By.ID, By.XPATH, etc.).
+
+  6. UNABLE_TO_SET_SELECTION_EXCEPTION
+     Cause: Cannot select option in dropdown.
+     Common Scenarios:
+     - Element is not a <select> element.
+     - Option value doesn't match.
+     - Dropdown not visible.
+     - Multiple select without proper handling.
+     Solutions:
+     ✓ Verify element is actually a <select>.
+     ✓ Use Select class for dropdowns.
+     ✓ Check if option exists before selecting.
+     ✓ Use visible text or value or index.
+     ✓ Wait for dropdown to be clickable.
+
+  7. NO_SUCH_WINDOW_EXCEPTION
+     Cause: Switching to non-existent window/tab.
+     Common Scenarios:
+     - Window already closed.
+     - Wrong window handle.
+     - Tab closed before switch.
+     - Handle expired.
+     Solutions:
+     ✓ Store window handles before actions.
+     ✓ Verify handle exists before switching.
+     ✓ Use try-catch for window operations.
+     ✓ Check driver.window_handles list.
+
+  8. SESSION_NOT_CREATED_EXCEPTION
+     Cause: WebDriver session failed to start.
+     Common Scenarios:
+     - Browser not installed.
+     - Driver version mismatch.
+     - Port already in use.
+     - Browser already running.
+     - Incompatible browser version.
+     Solutions:
+     ✓ Update WebDriver to match browser version.
+     ✓ Close all browser instances.
+     ✓ Check for port conflicts.
+     ✓ Verify browser is installed.
+     ✓ Use WebDriver Manager for auto-updates.
+
+  9. ELEMENT_NOT_INTERACTABLE_EXCEPTION
+     Cause: Element exists but cannot be interacted with.
+     Common Scenarios:
+     - Element is hidden (display: none).
+     - Element is disabled.
+     - Element has zero dimensions.
+     - Element is outside viewport.
+     Solutions:
+     ✓ Wait for element to be visible and enabled.
+     ✓ Scroll element into view.
+     ✓ Check element state before interaction.
+     ✓ Use JavaScript click if needed.
+     ✓ Verify element is not covered by another element.
+
+  10. IMPOSSIBLE_TO_CAPTURE_SCREENSHOT
+      Cause: Cannot take screenshot.
+      Common Scenarios:
+      - Browser crashed.
+      - Invalid window state.
+      - Permission issues.
+      - Output path invalid.
+      Solutions:
+      ✓ Check if browser is still running.
+      ✓ Ensure window is not minimized.
+      ✓ Verify output path exists.
+      ✓ Use try-catch for screenshot operations.
+
+  11. UNHANDLED_ALERT_EXCEPTION
+      Cause: Alert present but not handled.
+      Common Scenarios:
+      - Unexpected alert popped up.
+      - Alert not dismissed before next action.
+      Solutions:
+      ✓ Always handle alerts immediately.
+      ✓ Use try-catch for unexpected alerts.
+      ✓ Check for alerts before actions.
+
+  12. MOVE_TARGET_OUT_OF_BOUNDS_EXCEPTION
+      Cause: Trying to move to an element outside viewport.
+      Common Scenarios:
+      - Scrolling issue.
+      - Element position calculation error.
+      Solutions:
+      ✓ Scroll element into view before action.
+      ✓ Use ActionChains carefully.
+      ✓ Check element coordinates.
+
+  PREVENTION BEST PRACTICES:
+  ---------------------------
+  ✓ Always use explicit waits.
+  ✓ Implement proper error handling.
+  ✓ Log element states before interactions.
+  ✓ Use Page Object Model.
+  ✓ Add retry logic for flaky operations.
+  ✓ Take screenshots on failure.
+  ✓ Use meaningful test data.
+  ✓ Clean up after each test.
+  ✓ Run tests in isolation.
+  ✓ Use unique element locators.
